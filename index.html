@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gala Planner</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+:root{--paper:#F8FAFC;--ink:#1E293B;--stone:#64748B;--line:#E2E8F0;--oxblood:#2563EB;--brass:#38BDF8;--bad:#EF4444;--free:#22C55E;--busy:#EF4444;--undecided:#F59E0B;--serif:"Newsreader",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans)}
+h1,h2{font-family:var(--serif);font-weight:500;line-height:1.15;margin:.2em 0 .5em}
+h1{font-size:2.2rem}h2{font-size:1.35rem}
+.hidden{display:none!important}
+.muted{color:var(--stone)}
+.grow{flex:1}
+:focus-visible{outline:2px solid var(--oxblood);outline-offset:2px}
+input,textarea{width:100%;font:inherit;padding:.65rem .75rem;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+label{display:grid;gap:.35rem;font-size:.92rem}
+.pw{display:flex;gap:.4rem}.pw input{flex:1}
+.btn{font:inherit;padding:.65rem 1.1rem;border:1px solid var(--oxblood);background:var(--oxblood);color:#fff;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.bad{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.55;cursor:default}
+.pw-btn,.linkish{background:none;border:0;color:var(--oxblood);font:inherit;cursor:pointer;padding:.2rem .3rem;text-align:left}
+.auth{display:grid;min-height:100vh}
+.hero{background:var(--ink);color:var(--paper);padding:3rem 2.5rem;display:flex;flex-direction:column;justify-content:space-between;gap:2rem}
+.wordmark{font-family:var(--serif);font-size:2.6rem;line-height:1;margin:0}
+.wordmark.sm{font-size:1.4rem}
+.invite{border:1px solid var(--brass);padding:1.5rem;max-width:360px;font-family:var(--serif);font-size:1.15rem}
+.invite strong{display:block;font-size:1.6rem;font-weight:500;margin-bottom:.3rem}
+.panel{padding:3rem 2.5rem;max-width:460px;width:100%;margin:auto}
+.tabs{display:flex;gap:1.5rem;border-bottom:1px solid var(--line);margin-bottom:1.5rem;flex-wrap:wrap}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:.6rem 0;font:inherit;color:var(--stone);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--oxblood)}
+.stack{display:grid;gap:1rem}
+.choice{border:0;padding:0;margin:0;display:grid;gap:.4rem}
+.msg{color:var(--bad);min-height:1.4em}
+.topbar{display:flex;align-items:center;gap:.8rem;padding:1rem 1.5rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.content{max-width:760px;margin:0 auto;padding:2.5rem 1.5rem}
+.lede{font-size:1.1rem;color:var(--stone);max-width:60ch}
+.notice{border-left:3px solid var(--brass);padding:.6rem .9rem;background:#fff}
+.thread{display:grid;gap:.6rem;max-height:340px;overflow:auto;padding:.6rem 0;border-top:1px solid var(--line);margin-top:1rem}
+.bubble{max-width:75%;padding:.6rem .8rem;border-radius:4px;background:#fff;border:1px solid var(--line)}
+.bubble.mine{justify-self:end;background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.bubble p{margin:0}.bubble small{opacity:.7;font-size:.75rem}
+.composer{display:grid;grid-template-columns:1fr auto;gap:.6rem;margin-top:.8rem}
+.composer .btn{align-self:end}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:.7rem .5rem;border-bottom:1px solid var(--line);font-size:.95rem}
+th{color:var(--stone);font-weight:500}
+td.actions{text-align:right;white-space:nowrap}
+td.actions .btn{margin-left:.35rem;padding:.4rem .7rem;font-size:.88rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 2rem}
+.stats div{padding:1rem;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats dt{color:var(--stone);font-size:.9rem}
+.stats dd{margin:0;font:500 2.2rem/1.1 var(--serif)}
+.split{display:grid;grid-template-columns:220px 1fr;gap:1.5rem}
+.convos{list-style:none;margin:0;padding:0}
+.convos button{width:100%;text-align:left;background:none;border:0;padding:.6rem;font:inherit;cursor:pointer;border-bottom:1px solid var(--line)}
+.convos button.on{color:var(--oxblood);font-weight:600}
+.overlay{position:fixed;inset:0;background:rgba(23,21,42,.55);display:grid;place-items:center;padding:1rem;z-index:5}
+.sheet{background:var(--paper);max-width:460px;width:100%;padding:2rem;border-top:3px solid var(--brass)}
+.row{display:flex;align-items:center;gap:.6rem;margin-top:1.5rem;flex-wrap:wrap}
+progress{width:100%;height:4px;accent-color:var(--oxblood)}
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:.7rem 1rem;border-radius:4px;z-index:9}
+@media (min-width:821px){.auth{grid-template-columns:1.05fr 1fr}}
+@media (max-width:820px){.split{grid-template-columns:1fr}.hero{padding:2rem 1.5rem}.panel{padding:2rem 1.5rem}}
+.navlinks{display:flex;gap:1rem;flex-wrap:wrap}
+.navlinks a{color:var(--stone);text-decoration:none;padding:.3rem 0;border-bottom:2px solid transparent}
+.navlinks a[aria-current=true]{color:var(--ink);border-color:var(--oxblood)}
+.cards{list-style:none;padding:0;display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.1rem;display:grid;gap:.35rem}
+.card a{color:var(--ink);font-weight:600;text-decoration:none}
+.tag{display:inline-block;font-size:.8rem;padding:.1rem .55rem;border-radius:999px;background:var(--line);color:var(--ink)}
+.tag.scheduled{background:#DCFCE7}
+.tag.planning{background:#FEF3C7}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin:1.5rem 0}
+.facts dt{color:var(--stone);font-size:.9rem}
+.facts dd{margin:0}
+.plain{list-style:none;padding:0;margin:0 0 1rem}
+.plain li{padding:.4rem 0;border-bottom:1px solid var(--line)}
+.narrow{max-width:560px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:.35rem;vertical-align:middle;background:var(--line)}
+.dot.free{background:var(--free)}
+.dot.busy{background:var(--busy)}
+.dot.undecided{background:var(--undecided)}
+.legend{color:var(--stone);font-size:.9rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:1rem 0}
+.cal .wk{font-size:.8rem;color:var(--stone);text-align:center}
+.cal-day{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;cursor:pointer}
+.cal-day.free{background:#DCFCE7}
+.cal-day.busy{background:#FEE2E2}
+.cal-day.undecided{background:#FEF3C7}
+.cal-day.sel{outline:2px solid var(--oxblood);outline-offset:1px}
+.best{background:#fff;border:1px solid var(--line);border-left:4px solid var(--oxblood);border-radius:12px;padding:1rem;margin:1rem 0}
+.best p{margin:.2rem 0}
+.scroll{overflow-x:auto;max-width:100%}
+@media (max-width:620px){.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<section id="v-auth" class="auth hidden">
+  <aside class="hero">
+    <p class="wordmark">Gala Planner</p>
+    <div class="invite">
+      <strong>Harvest gala</strong>
+      Saturday at 7:00 pm in the grand hall, hosted by the planning committee.
+    </div>
+    <p>Plan every evening from invitation to last toast.</p>
+  </aside>
+  <div class="panel">
+    <div class="tabs" role="tablist">
+      <button id="tab-login" role="tab" aria-selected="true">Log in</button>
+      <button id="tab-register" role="tab" aria-selected="false">Create account</button>
+    </div>
+    <p id="auth-msg" class="msg" role="alert"></p>
+
+    <form id="login-form" class="stack">
+      <label>Username <input name="username" autocomplete="username" required></label>
+      <label>Password
+        <span class="pw">
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" class="pw-btn" data-toggle="login-password" aria-pressed="false">Show</button>
+        </span>
+      </label>
+      <button class="btn" type="submit">Log in</button>
+      <button class="linkish" type="button" data-go="forgot">Forgot password?</button>
+    </form>
+
+    <form id="register-form" class="stack hidden">
+      <fieldset class="choice">
+        <legend>Account type</legend>
+        <label><input type="radio" name="accountType" value="user" checked> Member (needs approval)</label>
+        <label><input type="radio" name="accountType" value="admin"> Administrator (registration code)</label>
+      </fieldset>
+      <label>Username <input name="username" autocomplete="username" required minlength="3" maxlength="32"></label>
+      <label>Password
+        <span class="pw">
+          <input id="reg-password" name="password" type="password" autocomplete="new-password" required minlength="8">
+          <button type="button" class="pw-btn" data-toggle="reg-password" aria-pressed="false">Show</button>
+        </span>
+      </label>
+      <label>Confirm password
+        <span class="pw">
+          <input id="reg-confirm" name="confirm" type="password" autocomplete="new-password" required>
+          <button type="button" class="pw-btn" data-toggle="reg-confirm" aria-pressed="false">Show</button>
+        </span>
+      </label>
+      <label id="code-field" class="hidden">Administrator registration code
+        <span class="pw">
+          <input id="admin-code" name="adminCode" type="password" autocomplete="off">
+          <button type="button" class="pw-btn" data-toggle="admin-code" aria-pressed="false">Show</button>
+        </span>
+      </label>
+      <p class="muted">Member accounts wait for an administrator's approval before you can use the site.</p>
+      <button class="btn" type="submit">Create account</button>
+    </form>
+
+    <form id="forgot-form" class="stack hidden">
+      <p>Enter your username. The administrator receives your request and resets your password.</p>
+      <label>Username <input name="username" required></label>
+      <button class="btn" type="submit">Send reset request</button>
+      <button class="linkish" type="button" data-go="login">Back to log in</button>
+    </form>
+  </div>
+</section>
+
+<section id="v-waiting" class="hidden">
+  <header class="topbar">
+    <span class="wordmark sm">Gala Planner</span><span class="grow"></span>
+    <span id="w-user" class="muted"></span>
+    <button class="btn ghost" data-logout>Log out</button>
+  </header>
+  <main class="content">
+    <h1 id="w-title"></h1>
+    <p id="w-body" class="lede"></p>
+    <p id="w-notice" class="notice hidden"></p>
+    <h2>Messages with the administrator</h2>
+    <div id="w-thread" class="thread"></div>
+    <form id="w-form" class="composer">
+      <textarea name="body" rows="3" maxlength="2000" placeholder="Write a message" required></textarea>
+      <button class="btn" type="submit">Send</button>
+    </form>
+  </main>
+</section>
+
+<section id="v-member" class="hidden">
+  <header class="topbar">
+    <span class="wordmark sm">Gala Planner</span><span class="grow"></span>
+    <button class="btn ghost" data-tutorial>Replay tutorial</button>
+    <button class="btn ghost" data-logout>Log out</button>
+  </header>
+  <main class="content">
+    <h1 id="m-hello"></h1>
+    <p class="lede">Your account is approved. Message the administrator here anytime.</p>
+    <h2>Messages with the administrator</h2>
+    <div id="m-thread" class="thread"></div>
+    <form id="m-form" class="composer">
+      <textarea name="body" rows="3" maxlength="2000" placeholder="Write a message" required></textarea>
+      <button class="btn" type="submit">Send</button>
+    </form>
+  </main>
+</section>
+
+<section id="v-admin" class="hidden">
+  <header class="topbar">
+    <span class="wordmark sm">Gala Planner</span><span class="grow"></span>
+    <span class="muted">Administrator</span>
+    <button class="btn ghost" data-logout>Log out</button>
+  </header>
+  <main class="content">
+    <nav id="a-tabs" class="tabs" role="tablist">
+      <button data-tab="overview" role="tab">Overview</button>
+      <button data-tab="pending" role="tab">Pending requests</button>
+      <button data-tab="approved" role="tab">Approved users</button>
+      <button data-tab="denied" role="tab">Denied users</button>
+      <button data-tab="suspended" role="tab">Suspended</button>
+      <button data-tab="messages" role="tab">Messages</button>
+    </nav>
+    <div id="a-body"></div>
+  </main>
+</section>
+
+<section id="v-app" class="hidden">
+  <header class="topbar">
+    <span class="wordmark sm">Gala Planner</span>
+    <nav id="app-nav" class="navlinks">
+      <a href="#galas" data-nav="galas">My galas</a>
+      <a href="#new" data-nav="new">Create a gala</a>
+      <a href="#availability" data-nav="availability">My availability</a>
+      <a href="#messages" data-nav="messages">Messages</a>
+    </nav>
+    <span class="grow"></span>
+    <span id="app-name" class="muted"></span>
+    <button class="btn ghost" data-tutorial>Replay tutorial</button>
+    <button class="btn ghost" data-logout>Log out</button>
+  </header>
+  <main id="app-main" class="content"></main>
+</section>
+
+<div id="tut" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+  <div class="sheet">
+    <p id="tut-count" class="muted"></p>
+    <progress id="tut-bar" max="7" value="1"></progress>
+    <h2 id="tut-title"></h2>
+    <p id="tut-body"></p>
+    <div class="row">
+      <button class="linkish" id="tut-skip">Skip tutorial</button>
+      <span class="grow"></span>
+      <button class="btn ghost" id="tut-prev">Previous</button>
+      <button class="btn" id="tut-next">Next</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
